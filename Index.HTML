@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Forest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Fredoka+One&family=Roboto+Slab:wght@700&family=Pacifico&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Quicksand', sans-serif; }
+
+        :root {
+            --sky: #B8E3FF;
+            --wood-dark: #8B4513;
+            --wood-light: #D2B48C;
+            --green: #7ED957;
+            --dirt: #5D4037;
+        }
+
+        body {
+            background: linear-gradient(to bottom, var(--sky) 0%, #E0F4FF 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+    .app {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+
+    .screen { display: none; animation: fadeIn 0.3s; }
+    .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* CLOUD BG */
+    .cloud {
+            position: absolute; background: white; border-radius: 100px;
+            opacity: 0.7; z-index: 0;
+        }
+    .cloud1 { width: 120px; height: 40px; top: 15%; left: 10%; }
+    .cloud2 { width: 80px; height: 30px; bottom: 15%; right: 15%; }
+    .cloud3 { width: 100px; height: 35px; top: 55%; left: 5%; }
+
+        /* SPLASH SCREEN */
+        #screen-splash {
+            padding: 20px; height: 100vh; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; position: relative; z-index: 1;
+        }
+    .splash-title { margin-bottom: 40px; }
+    .splash-title.cut {
+            display: inline-block; font-size: 56px; font-weight: 700;
+            line-height: 1; margin: 0 2px;
+        }
+    .splash-title.s { font-family: serif; color: #2C2C2C; }
+    .splash-title.t { font-family: sans-serif; background: #1a5c1a; color: white; padding: 0 8px; }
+    .splash-title.u { font-family: serif; color: #2E8B57; }
+    .splash-title.d { font-family: monospace; background: #90EE90; color: #2C2C2C; padding: 0 6px; }
+    .splash-title.y { font-family: sans-serif; background: #FFD700; color: #2C2C2C; padding: 0 8px; }
+
+    .splash-forest { font-size: 24px; margin-top: 10px; }
+    .splash-forest.f { color: #D2691E; font-family: serif; }
+    .splash-forest.o { color: #CD853F; font-family: sans-serif; }
+    .splash-forest.r { color: #8B4513; font-family: serif; }
+    .splash-forest.e { color: #228B22; font-family: monospace; }
+    .splash-forest.s { color: #32CD32; font-family: sans-serif; }
+    .splash-forest.t { background: #2E8B57; color: white; padding: 0 4px; }
+
+    .floating-island {
+            width: 280px; height: 180px; margin: 40px auto; position: relative;
+            animation: hover 3s ease-in-out infinite;
+        }
+        @keyframes hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .island-top {
+            width: 100%; height: 60%; background: linear-gradient(to bottom, #A8E6A3, var(--green));
+            border-radius: 50% 50% 40% 40%; position: absolute; bottom: 40%;
+        }
+    .island-bottom {
+            width: 90%; height: 50%; background: var(--dirt);
+            border-radius: 50% 50% 40% 40%; position: absolute; bottom: 0; left: 5%;
+        }
+    .cherry-tree {
+            position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+            font-size: 80px; animation: sway 4s ease-in-out infinite;
+        }
+        @keyframes sway { 0%, 100% { transform: translateX(-50%) rotate(-2deg); } 50% { transform: translateX(-50%) rotate(2deg); } }
+
+    .name-form {
+            background: rgba(255,255,255,0.9); padding: 20px; border-radius: 20px;
+            border: 3px solid var(--wood-light); width: 80%; max-width: 300px;
+        }
+    .name-form input {
+            width: 100%; padding: 12px; border-radius: 10px;
+            border: 2px solid var(--wood-light); font-size: 16px;
+            text-align: center; margin-bottom: 15px;
+        }
+    .name-form button {
+            width: 100%; padding: 12px; border: none;
+            background: var(--green); color: white; font-weight: 700;
+            border-radius: 10px; font-size: 18px; cursor: pointer;
+        }
+
+        /* HEADER */
+    .main-header {
+            background: var(--wood-dark); color: white;
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 12px 20px; position: relative; z-index: 10;
+        }
+    .menu-icon { font-size: 28px; opacity: 0; pointer-events: none; }
+    .user-info { display: flex; align-items: center; gap: 10px; text-align: right; cursor: pointer; }
+    .user-info.name { font-size: 18px; font-weight: 700; line-height: 1; }
+    .user-info.level { font-size: 13px; opacity: 0.9; }
+    .user-avatar {
+            width: 45px; height: 45px; background: #FFE4B5; border-radius: 50%;
+            border: 3px solid white; overflow: hidden;
+        }
+
+        /* HOME SCREEN */
+        #screen-home {
+            position: relative; z-index: 1; padding: 30px 20px 20px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: calc(100vh - 69px);
+        }
+
+    .hanging-board {
+            background: var(--wood-light); border: 5px solid var(--wood-dark);
+            border-radius: 15px; padding: 30px 25px 20px;
+            width: 90%; max-width: 320px; text-align: center;
+            position: relative; box-shadow: 0 6px 0 var(--wood-dark);
+            margin-bottom: 20px;
+        }
+    .hanging-board::before,.hanging-board::after {
+            content: ''; position: absolute; top: -50px; width: 2px; height: 50px;
+            background: var(--wood-dark);
+        }
+    .hanging-board::before { left: 40px; }
+    .hanging-board::after { right: 40px; }
+
+    .welcome-banner {
+            background: #FFD4A3; color: #C2185B;
+            padding: 8px 25px; border-radius: 20px 20px 5px;
+            font-family: 'Pacifico', cursive; font-size: 22px;
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            box-shadow: 0 3px 0 #E57373;
+        }
+
+        #timer-display {
+            font-size: 56px; font-weight: 700; color: #000;
+            font-family: 'Roboto Slab', serif; margin: 10px 0;
+        }
+
+    .butterfly { position: absolute; font-size: 28px; }
+    .bf-left { top: 10px; left: -10px; transform: rotate(-20deg); }
+    .bf-right { top: 10px; right: -10px; transform: rotate(20deg); }
+    .vine { position: absolute; font-size: 20px; color: #4CAF50; }
+    .vine-left { bottom: 5px; left: -5px; }
+    .vine-right { bottom: 5px; right: -5px; }
+
+    .study-title { margin: 15px 0 5px; line-height: 1; }
+    .study-title span {
+            display: inline-block; font-size: 42px; font-weight: 700;
+            margin: 0 1px; padding: 2px 4px; vertical-align: middle;
+        }
+    .study-title.s { font-family: serif; color: #2C2C2C; transform: rotate(-2deg); }
+    .study-title.t { font-family: sans-serif; background: #1B5E20; color: white; transform: rotate(1deg); }
+    .study-title.u { font-family: serif; color: #2E7D32; transform: rotate(-1deg); }
+    .study-title.d { font-family: 'Courier Prime', monospace; background: #A5D6A7; color: #1B5E20; transform: rotate(2deg); }
+    .study-title.y { font-family: sans-serif; background: #FFEB3B; color: #000; transform: rotate(-2deg); }
+
+    .forest-title { margin: 5px 0 15px; }
+    .forest-title span {
+            display: inline-block; font-size: 28px; font-weight: 700; margin: 0 1px;
+        }
+    .forest-title.f { font-family: serif; color: #D2691E; }
+    .forest-title.o { font-family: sans-serif; color: #CD853F; }
+    .forest-title.r { font-family: serif; color: #8B4513; }
+    .forest-title.e { font-family: monospace; color: #228B22; }
+    .forest-title.s { font-family: sans-serif; color: #32CD32; }
+    .forest-title.t { background: #2E8B57; color: white; padding: 0 4px; }
+
+    .business-text {
+            font-size: 22px; font-weight: 700; letter-spacing: 4px; color: #000;
+            margin-bottom: 20px;
+        }
+
+        #setup-ui {
+            background: rgba(255,255,255,0.9); border-radius: 15px;
+            padding: 15px; margin: 10px 0 20px; backdrop-filter: blur(5px);
+            width: 90%; max-width: 380px;
+        }
+        #setup-ui label { display: block; font-weight: 600; margin: 8px 0 4px; font-size: 14px; }
+        select, input[type="range"] {
+            width: 100%; padding: 8px; border-radius: 8px;
+            border: 2px solid var(--wood-light); margin-bottom: 10px; font-family: inherit;
+        }
+
+    .start-container { position: relative; margin-top: auto; margin-bottom: 30px; }
+    .chibi-girl {
+            position: absolute; left: -10px; top: -50px; width: 70px; height: 70px; z-index: 3;
+        }
+    .btn-start {
+            background: rgba(255,255,255,0.5); backdrop-filter: blur(10px);
+            border: 3px solid rgba(255,255,255,0.8); border-radius: 50px;
+            padding: 15px 40px 15px 80px; font-size: 32px; font-weight: 700;
+            color: #26A69A; display: flex; align-items: center; gap: 15px;
+            cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: 0.2s; font-family: 'Fredoka One', cursive;
+        }
+    .btn-start:active { transform: scale(0.95); }
+    .play-icon {
+            position: absolute; left: 10px; width: 55px; height: 55px;
+            background: linear-gradient(135deg, #66BB6A, #4CAF50);
+            border: 4px solid #2E7D32; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 0 #2E7D32;
+        }
+    .play-icon i { color: #1A237E; font-size: 24px; margin-left: 3px; }
+    .vine-deco { position: absolute; right: -15px; bottom: 5px; font-size: 35px; color: #4CAF50; }
+
+        /* FOREST SCREEN */
+        #screen-forest { position: relative; height: calc(100vh - 69px); overflow: hidden; }
+    .sky-bg {
+            position: absolute; top: 0; left: 0; right: 0; height: 45%;
+            background: linear-gradient(to bottom, #87CEEB, #B8E3FF);
+        }
+    .grass-area {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 60%;
+            background: linear-gradient(to bottom, #8BC34A, #6BAA4D);
+        }
+        #forest-garden {
+            position: relative; z-index: 2; height: 100%;
+            display: flex; align-items: flex-end; justify-content: center;
+            padding-bottom: 80px;
+        }
+    .main-tree-container { position: relative; text-align: center; }
+    .soil-mound {
+            width: 180px; height: 60px; background: var(--dirt);
+            border-radius: 50%; margin: 0 auto;
+            box-shadow: inset 0 10px 20px rgba(0,0,0,0.4);
+        }
+    .tree {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            font-size: 80px; transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+        }
+    .tree[data-level="0"] { font-size: 40px; bottom: 45px; }
+    .tree[data-level="1"] { font-size: 60px; bottom: 40px; }
+    .tree[data-level="2"] { font-size: 90px; bottom: 35px; }
+    .tree[data-level="3"] { font-size: 120px; bottom: 30px; }
+    .tree[data-level="4"] { font-size: 160px; bottom: 25px; }
+    .tree[data-level="5"] { font-size: 200px; bottom: 20px; }
+    .tree-info {
+            margin-top: 15px; background: rgba(255,255,255,0.9);
+            padding: 8px 20px; border-radius: 20px; backdrop-filter: blur(5px);
+        }
+    .tree-level { font-size: 18px; font-weight: 700; color: var(--wood-dark); }
+    .tree-age { font-size: 13px; color: #666; }
+    .forest-timer {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(255,255,255,0.9); padding: 10px 25px;
+            border-radius: 15px; font-size: 32px; font-weight: 700;
+            font-family: 'Roboto Slab', serif; z-index: 5;
+      }
+    .btn-stop-forest {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(to bottom, #FFD4D4, #FFB7B2);
+            border: 3px solid #FF9999; color: #8B0000; padding: 12px 30px;
+            border-radius: 50px; font-weight: 700; cursor: pointer; z-index: 5;
+      }
+
+        /* PROFILE SCREEN */
+        #screen-profile { padding: 20px; }
+    .profile-wood-sign {
+            background: linear-gradient(180deg, #D2B48C 0%, #BC9A6A 50%, #D2B48C 100%);
+            border-radius: 25px; padding: 20px 20px 20px 110px;
+            margin: 30px 0 40px; position: relative;
+            box-shadow: 0 8px 0 #8B5A2B, 0 12px 20px rgba(0,0,0,0.2);
+            min-height: 130px;
+        }
+    .chibi-avatar {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            width: 85px; height: 85px; background: white; border-radius: 50%;
+            border: 4px solid var(--wood-dark); padding: 5px; z-index: 3;
+        }
+    .profile-text h2 { font-size: 34px; font-weight: 700; margin-bottom: 4px; color: #000; }
+    .profile-text p { font-size: 15px; font-weight: 600; color: #333; line-height: 1.4; }
+    .profile-island { margin-top: 80px; position: relative; }
+    .cherry-tree-profile {
+            position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+            font-size: 140px; animation: sway 6s ease-in-out infinite;
+        }
+    .close-profile {
+            position: absolute; top: 20px; right: 20px; font-size: 30px;
+            cursor: pointer; color: var(--wood-dark); z-index: 10;
+      }
+    </style>
+</head>
+<body>
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+
+    <div class="app">
+        <!-- SCREEN 0: SPLASH -->
+        <div class="screen active" id="screen-splash">
+            <div class="splash-title">
+                <div>
+                    <span class="cut s">S</span><span class="cut t">T</span><span class="cut u">U</span><span class="cut d">d</span><span class="cut y">Y</span>
+                </div>
+                <div class="splash-forest">
+                    <span class="f">F</span><span class="o">o</span><span class="r">R</span><span class="e">E</span><span class="s">s</span><span class="t">T</span>
+                </div>
+            </div>
+            <div class="floating-island">
+                <div class="island-bottom"></div>
+                <div class="island-top"></div>
+                <div class="cherry-tree">🌸</div>
+            </div>
+            <div class="name-form">
+                <input type="text" id="username-input" placeholder="Masukkan nama kamu..." maxlength="15">
+                <button onclick="saveUsername()">Mulai Belajar</button>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <div class="main-header" id="main-header" style="display:none;">
+            <i class="fas fa-bars menu-icon"></i>
+            <div class="user-info" onclick="showProfile()">
+                <div>
+                    <div class="name" id="display-name">You</div>
+                    <div class="level">Level <span id="header-level">0</span></div>
+                </div>
+                <div class="user-avatar">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="45" r="25" fill="#FFE4B5"/>
+                        <circle cx="40" cy="40" r="3" fill="#000"/>
+                        <circle cx="60" cy="40" r="3" fill="#000"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: HOME -->
+        <div class="screen" id="screen-home">
+            <div class="hanging-board">
+                <div class="welcome-banner">Welcome</div>
+                <div class="butterfly bf-left">🦋</div>
+                <div class="butterfly bf-right">🦋</div>
+                <div class="vine vine-left">🌿</div>
+                <div class="vine vine-right">🌿</div>
+                <div id="timer-display">00:30:00</div>
+            </div>
+
+            <div class="study-title">
+                <span class="s">S</span><span class="t">T</span><span class="u">u</span><span class="d">d</span><span class="y">Y</span>
+            </div>
+            <div class="forest-title">
+                <span class="f">F</span><span class="o">o</span><span class="r">R</span><span class="e">E</span><span class="s">s</span><span class="t">T</span>
+            </div>
+            <div class="business-text">BUSINESS</div>
+
+            <div id="setup-ui">
+                <label>Pilih Tanaman:</label>
+                <select id="tree-type">
+                    <option value="🌲">Cemara (Pine)</option>
+                    <option value="🌳">Oak Rindang</option>
+                    <option value="🌴">Pohon Kelapa</option>
+                    <option value="🌸">Sakura</option>
+                    <option value="🌵">Kaktus Tenang</option>
+                </select>
+                <label>Durasi: <span id="duration-val">30</span> Menit</label>
+                <input type="range" id="duration-slider" min="30" max="180" step="5" value="30">
+                <label>Musik Latar:</label>
+                <select id="music-select">
+                    <option value="none">Tanpa Musik</option>
+                    <option value="lofi">Lofi Hip Hop (Focus)</option>
+                    <option value="rain">Hujan & Alam</option>
+                </select>
+            </div>
+
+            <div class="start-container">
+                <svg class="chibi-girl" viewBox="0 0 100 100">
+                    <circle cx="50" cy="40" r="20" fill="#FFE4B5"/>
+                    <circle cx="42" cy="37" r="2" fill="#000"/>
+                    <circle cx="58" cy="37" r="2" fill="#000"/>
+                    <path d="M 45 Q 50 48 55 45" stroke="#000" fill="none" stroke-width="1.5"/>
+                    <path d="M 30 20 Q 50 5 70 20 L 68 35 Q 50 20 32 35 Z" fill="#FFFACD"/>
+                    <circle cx="38" cy="25" r="8" fill="#FFFACD"/>
+                    <circle cx="62" cy="25" r="8" fill="#FFFACD"/>
+                    <rect x="40" y="60" width="20" height="25" rx="3" fill="#E1F5FE"/>
+                </svg>
+                <button class="btn-start" id="start-btn">
+                    <div class="play-icon"><i class="fas fa-play"></i></div>
+                    START
+                </button>
+                <div class="vine-deco">🌿</div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: FOREST -->
+        <div class="screen" id="screen-forest">
+            <div class="sky-bg"></div>
+            <div class="grass-area"></div>
+            <div class="forest-timer" id="forest-timer-display">00:30:00</div>
+            <div id="forest-garden">
+                <div class="main-tree-container">
+                    <div class="soil-mound"></div>
+                    <div class="tree" id="main-tree" data-level="0">🌱</div>
+                    <div class="tree-info">
+                        <div class="tree-level">Level <span id="tree-level">0</span></div>
+                        <div class="tree-age">Total: <span id="total-minutes">0</span> menit</div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-stop-forest" id="reset-btn">
+                <i class="fas fa-stop"></i> Berhenti
+            </button>
+        </div>
+
+        <!-- SCREEN 3: PROFILE -->
+        <div class="screen" id="screen-profile">
+            <i class="fas fa-times close-profile" onclick="backToHome()"></i>
+            <div class="profile-wood-sign">
+                <div class="chi
